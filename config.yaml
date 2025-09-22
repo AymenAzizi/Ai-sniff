@@ -1,0 +1,169 @@
+# Network Sniffing Tool Configuration
+
+# Network settings
+network:
+  interface: null  # Auto-detect if null
+  target_subnet: null  # Auto-detect if null
+  gateway_ip: null  # Auto-detect if null
+  scan_timeout: 2  # Seconds
+
+# ARP poisoning settings
+mitm:
+  enabled: true
+  interval: 2  # Seconds between ARP packets
+  targets: []  # Empty list means all discovered hosts
+  exclude: []  # IPs to exclude from poisoning
+
+# Packet capture settings
+capture:
+  enabled: true
+  save_pcap: true
+  pcap_dir: "./pcaps"
+  rotate_interval: 3600  # Seconds (1 hour)
+  max_pcap_files: 24
+  bpf_filter: ""  # Berkeley Packet Filter
+
+# Parser settings
+parser:
+  http: true
+  dns: true
+  tls: true
+  credentials: true  # Extract credentials from HTTP
+  save_extracted: true
+  extract_dir: "./extracted"
+
+# Dashboard settings
+dashboard:
+  enabled: true
+  host: "127.0.0.1"
+  port: 8080
+  debug: false
+  auth:
+    enabled: false
+    username: "admin"
+    password: "password"  # Change this!
+  ssl:
+    enabled: false
+    cert_dir: "./certs"
+
+# Analysis settings
+analysis:
+  enabled: true
+
+  # Machine learning settings
+  ml:
+    enabled: true
+    window_size: 60  # 1 minute window
+    min_samples: 100  # Minimum samples for training
+    anomaly_threshold: -0.5  # Threshold for anomaly detection
+    model_dir: "./models"
+
+# Storage settings
+storage:
+  # Database storage
+  database:
+    enabled: true
+    path: "./data/network_spy.db"
+    cleanup_interval: 3600  # 1 hour
+    retention_days: 30  # 30 days
+
+# Distributed processing settings
+distributed:
+  enabled: false  # Set to true to enable distributed mode
+
+  # Node settings (for capture nodes)
+  node:
+    id: null  # Auto-generate if null
+    name: null  # Use hostname if null
+    type: "capture"  # capture, analysis, dashboard
+    server_url: "http://localhost:8081"
+    api_key: ""
+    heartbeat_interval: 30  # seconds
+    queue_size: 10000
+    batch_size: 100
+    batch_timeout: 5  # seconds
+    offline_storage: true
+    offline_storage_dir: "./offline_data"
+    max_offline_files: 100
+
+  # Server settings (for central server)
+  server:
+    enabled: false
+    host: "0.0.0.0"
+    port: 8081
+    debug: false
+    db_path: "./data/central_server.db"
+    cleanup_interval: 3600  # 1 hour
+    node_timeout: 300  # 5 minutes
+    api_keys: []
+
+  # Load balancer settings
+  load_balancer:
+    enabled: true
+    algorithm: "least_loaded"  # round_robin, least_loaded
+    check_interval: 60  # seconds
+
+# Reporting settings
+reporting:
+  enabled: true
+  report_dir: "./reports"
+  template_dir: "./reporting/templates"
+
+  # Email settings for reports
+  email:
+    enabled: false
+    smtp_server: ""
+    smtp_port: 587
+    username: ""
+    password: ""
+    from: ""
+    to: []
+
+  # Scheduled reports
+  scheduled_reports:
+    - id: "daily_summary"
+      enabled: true
+      type: "summary"
+      schedule:
+        frequency: "daily"
+        hour: 0
+        minute: 0
+      duration: 86400  # 1 day
+      email: false
+      recipients: []
+      subject: "Daily Network Summary Report"
+
+    - id: "weekly_security"
+      enabled: true
+      type: "security"
+      schedule:
+        frequency: "weekly"
+        day: 0  # Monday
+        hour: 1
+        minute: 0
+      duration: 604800  # 7 days
+      email: false
+      recipients: []
+      subject: "Weekly Security Report"
+
+    - id: "monthly_comparison"
+      enabled: true
+      type: "comparison"
+      schedule:
+        frequency: "monthly"
+        day: 1  # 1st day of month
+        hour: 2
+        minute: 0
+      duration: 2592000  # 30 days
+      options:
+        comparison_days: 30
+      email: false
+      recipients: []
+      subject: "Monthly Network Comparison Report"
+
+# Logging settings
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: "./network_spy.log"
+  max_size: 10  # MB
+  backup_count: 5

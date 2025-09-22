@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .summary-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+        }
+        .summary-box h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .chart {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .chart img {
+            max-width: 100%;
+            height: auto;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.8em;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ title }}</h1>
+        <p>Period: {{ start_time }} to {{ end_time }}</p>
+    </div>
+    
+    <div class="summary-grid">
+        <div class="summary-box">
+            <h3>Traffic Summary</h3>
+            <p><strong>Total Packets:</strong> {{ traffic_summary.packet_count }}</p>
+            <p><strong>Total Data:</strong> {{ (traffic_summary.total_bytes / 1024 / 1024) | round(2) }} MB</p>
+            <p><strong>Unique Source IPs:</strong> {{ traffic_summary.unique_src_ips }}</p>
+            <p><strong>Unique Destination IPs:</strong> {{ traffic_summary.unique_dst_ips }}</p>
+            <p><strong>Unique Protocols:</strong> {{ traffic_summary.unique_protocols }}</p>
+        </div>
+        
+        <div class="summary-box">
+            <h3>Security Summary</h3>
+            <p><strong>Total Anomalies:</strong> {{ security_summary.anomaly_count }}</p>
+            <p><strong>Unique Anomaly Types:</strong> {{ security_summary.unique_types }}</p>
+            <p><strong>Unique Source IPs:</strong> {{ security_summary.unique_src_ips }}</p>
+        </div>
+        
+        <div class="summary-box">
+            <h3>Host Summary</h3>
+            <p><strong>Total Hosts:</strong> {{ host_summary.host_count }}</p>
+            <p><strong>Unique Device Types:</strong> {{ host_summary.unique_device_types }}</p>
+            <p><strong>Unique Operating Systems:</strong> {{ host_summary.unique_os }}</p>
+        </div>
+        
+        <div class="summary-box">
+            <h3>Web Activity Summary</h3>
+            <p><strong>Total Sites Visited:</strong> {{ sites_summary.site_count }}</p>
+            <p><strong>Unique Hosts:</strong> {{ sites_summary.unique_hosts }}</p>
+            <p><strong>Unique Source IPs:</strong> {{ sites_summary.unique_src_ips }}</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Traffic Over Time</h2>
+        {% if traffic_chart %}
+        <div class="chart">
+            <img src="{{ traffic_chart }}" alt="Traffic Over Time">
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="section">
+        <h2>Protocol Distribution</h2>
+        {% if protocol_chart %}
+        <div class="chart">
+            <img src="{{ protocol_chart }}" alt="Protocol Distribution">
+        </div>
+        {% endif %}
+        
+        <table>
+            <tr>
+                <th>Protocol</th>
+                <th>Count</th>
+            </tr>
+            {% for protocol in top_protocols %}
+            <tr>
+                <td>{{ protocol.protocol }}</td>
+                <td>{{ protocol.count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Top Talkers</h2>
+        <table>
+            <tr>
+                <th>IP Address</th>
+                <th>Packets</th>
+                <th>Data Sent (MB)</th>
+            </tr>
+            {% for talker in top_talkers %}
+            <tr>
+                <td>{{ talker.src_ip }}</td>
+                <td>{{ talker.packet_count }}</td>
+                <td>{{ (talker.total_bytes / 1024 / 1024) | round(2) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Top Destinations</h2>
+        <table>
+            <tr>
+                <th>IP Address</th>
+                <th>Packets</th>
+                <th>Data Received (MB)</th>
+            </tr>
+            {% for dest in top_destinations %}
+            <tr>
+                <td>{{ dest.dst_ip }}</td>
+                <td>{{ dest.packet_count }}</td>
+                <td>{{ (dest.total_bytes / 1024 / 1024) | round(2) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Anomaly Severity Distribution</h2>
+        <table>
+            <tr>
+                <th>Severity</th>
+                <th>Count</th>
+            </tr>
+            {% for severity in severity_distribution %}
+            <tr>
+                <td>{{ severity.severity }}</td>
+                <td>{{ severity.count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Device Type Distribution</h2>
+        {% if device_chart %}
+        <div class="chart">
+            <img src="{{ device_chart }}" alt="Device Type Distribution">
+        </div>
+        {% endif %}
+        
+        <table>
+            <tr>
+                <th>Device Type</th>
+                <th>Count</th>
+            </tr>
+            {% for device in device_types %}
+            <tr>
+                <td>{{ device.device_type }}</td>
+                <td>{{ device.count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Operating System Distribution</h2>
+        <table>
+            <tr>
+                <th>Operating System</th>
+                <th>Count</th>
+            </tr>
+            {% for os in os_distribution %}
+            <tr>
+                <td>{{ os.os }}</td>
+                <td>{{ os.count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Top Visited Hosts</h2>
+        <table>
+            <tr>
+                <th>Host</th>
+                <th>Visit Count</th>
+            </tr>
+            {% for host in top_hosts %}
+            <tr>
+                <td>{{ host.host }}</td>
+                <td>{{ host.count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="footer">
+        <p>Generated on {{ now().strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </div>
+</body>
+</html>

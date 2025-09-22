@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .chart {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .chart img {
+            max-width: 100%;
+            height: auto;
+        }
+        .summary-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.8em;
+            color: #777;
+        }
+        .severity-critical {
+            background-color: #ffdddd;
+        }
+        .severity-high {
+            background-color: #ffeecc;
+        }
+        .severity-medium {
+            background-color: #ffffcc;
+        }
+        .severity-low {
+            background-color: #e6f3ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ title }}</h1>
+        <p>Period: {{ start_time }} to {{ end_time }}</p>
+    </div>
+    
+    <div class="section">
+        <h2>Security Summary</h2>
+        <div class="summary-box">
+            <p><strong>Total Anomalies:</strong> {{ anomaly_count }}</p>
+            <p><strong>Credentials Captured:</strong> {{ credential_count }}</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Anomaly Types</h2>
+        {% if types_chart %}
+        <div class="chart">
+            <img src="{{ types_chart }}" alt="Anomaly Types">
+        </div>
+        {% endif %}
+        
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Count</th>
+                <th>Percentage</th>
+            </tr>
+            {% for type in anomaly_types %}
+            <tr>
+                <td>{{ type.type }}</td>
+                <td>{{ type.count }}</td>
+                <td>{{ (type.count / anomaly_count * 100) | round(1) }}%</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Severity Distribution</h2>
+        {% if severity_chart %}
+        <div class="chart">
+            <img src="{{ severity_chart }}" alt="Severity Distribution">
+        </div>
+        {% endif %}
+        
+        <table>
+            <tr>
+                <th>Severity</th>
+                <th>Count</th>
+                <th>Percentage</th>
+            </tr>
+            {% for severity in severity_data %}
+            <tr>
+                <td>{{ severity.severity }}</td>
+                <td>{{ severity.count }}</td>
+                <td>{{ (severity.count / anomaly_count * 100) | round(1) }}%</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Top Sources of Anomalies</h2>
+        {% if source_chart %}
+        <div class="chart">
+            <img src="{{ source_chart }}" alt="Top Sources">
+        </div>
+        {% endif %}
+        
+        <table>
+            <tr>
+                <th>IP Address</th>
+                <th>Anomaly Count</th>
+            </tr>
+            {% for source in source_data %}
+            <tr>
+                <td>{{ source.src_ip }}</td>
+                <td>{{ source.count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Anomalies Over Time</h2>
+        {% if time_chart %}
+        <div class="chart">
+            <img src="{{ time_chart }}" alt="Anomalies Over Time">
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="section">
+        <h2>Recent Anomalies</h2>
+        <table>
+            <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Severity</th>
+                <th>Source IP</th>
+                <th>Destination IP</th>
+                <th>Description</th>
+            </tr>
+            {% for anomaly in anomaly_data %}
+            <tr class="severity-{{ anomaly.severity }}">
+                <td>{{ anomaly.timestamp | timestamp_to_datetime }}</td>
+                <td>{{ anomaly.type }}</td>
+                <td>{{ anomaly.severity }}</td>
+                <td>{{ anomaly.src_ip }}</td>
+                <td>{{ anomaly.dst_ip }}</td>
+                <td>{{ anomaly.description }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    {% if credential_data %}
+    <div class="section">
+        <h2>Captured Credentials</h2>
+        <table>
+            <tr>
+                <th>Time</th>
+                <th>Host</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Protocol</th>
+                <th>Source</th>
+            </tr>
+            {% for cred in credential_data %}
+            <tr>
+                <td>{{ cred.timestamp | timestamp_to_datetime }}</td>
+                <td>{{ cred.host }}</td>
+                <td>{{ cred.username }}</td>
+                <td>{{ cred.password }}</td>
+                <td>{{ cred.protocol }}</td>
+                <td>{{ cred.source }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+    
+    <div class="footer">
+        <p>Generated on {{ now().strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </div>
+</body>
+</html>

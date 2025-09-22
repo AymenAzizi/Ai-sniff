@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .chart {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .chart img {
+            max-width: 100%;
+            height: auto;
+        }
+        .summary-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.8em;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ title }}</h1>
+        <p>Period: {{ start_time }} to {{ end_time }}</p>
+    </div>
+    
+    <div class="section">
+        <h2>Traffic Summary</h2>
+        <div class="summary-box">
+            <p><strong>Total Packets:</strong> {{ traffic_count }}</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Protocol Distribution</h2>
+        {% if protocol_chart %}
+        <div class="chart">
+            <img src="{{ protocol_chart }}" alt="Protocol Distribution">
+        </div>
+        {% endif %}
+        
+        <table>
+            <tr>
+                <th>Protocol</th>
+                <th>Count</th>
+                <th>Percentage</th>
+            </tr>
+            {% for protocol in protocol_data %}
+            <tr>
+                <td>{{ protocol.protocol }}</td>
+                <td>{{ protocol.count }}</td>
+                <td>{{ (protocol.count / traffic_count * 100) | round(1) }}%</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Top Talkers</h2>
+        {% if talkers_chart %}
+        <div class="chart">
+            <img src="{{ talkers_chart }}" alt="Top Talkers">
+        </div>
+        {% endif %}
+        
+        <table>
+            <tr>
+                <th>IP Address</th>
+                <th>Packets</th>
+                <th>Data Sent (MB)</th>
+            </tr>
+            {% for talker in talkers_data %}
+            <tr>
+                <td>{{ talker.src_ip }}</td>
+                <td>{{ talker.packet_count }}</td>
+                <td>{{ (talker.total_bytes / 1024 / 1024) | round(2) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Traffic Over Time</h2>
+        {% if time_chart %}
+        <div class="chart">
+            <img src="{{ time_chart }}" alt="Traffic Over Time">
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="footer">
+        <p>Generated on {{ now().strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </div>
+</body>
+</html>

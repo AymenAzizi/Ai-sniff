@@ -1,0 +1,25 @@
+=== NETWORK TRAFFIC REPORT ===
+
+Report generated: 2025-05-15 18:16:16
+Time period: 2025-05-14 18:16:16 to 2025-05-15 18:16:16
+
+Total packets analyzed: 100
+
+=== PROTOCOL DISTRIBUTION ===
+
+UDP: 17 packets (17.0%)
+TCP: 17 packets (17.0%)
+ICMP: 17 packets (17.0%)
+HTTP: 17 packets (17.0%)
+TLS: 16 packets (16.0%)
+DNS: 16 packets (16.0%)
+
+=== TOP TALKERS ===
+
+192.168.1.104: 20 packets, 0.00 MB
+192.168.1.103: 20 packets, 0.00 MB
+192.168.1.102: 20 packets, 0.00 MB
+192.168.1.101: 20 packets, 0.00 MB
+192.168.1.100: 20 packets, 0.00 MB
+
+=== END OF REPORT ===

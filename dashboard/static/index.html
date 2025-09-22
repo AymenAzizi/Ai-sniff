@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Sniffing Tool</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="bi bi-wifi"></i> Network Sniffing Tool
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click="activeTab = 'dashboard'">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click="activeTab = 'hosts'">Hosts</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click="activeTab = 'traffic'">Traffic</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click="activeTab = 'sites'">Visited Sites</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click="activeTab = 'credentials'">Credentials</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click="activeTab = 'dns'">DNS</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click="activeTab = 'config'">Config</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="d-flex">
+                    <span class="navbar-text me-3" v-if="connected">
+                        <i class="bi bi-circle-fill text-success"></i> Connected
+                    </span>
+                    <span class="navbar-text me-3" v-else>
+                        <i class="bi bi-circle-fill text-danger"></i> Disconnected
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid mt-3">
+            <!-- Dashboard Tab -->
+            <div v-if="activeTab === 'dashboard'">
+                <h2>Dashboard</h2>
+                <div class="row">
+                    <div class="col-md-6 col-lg-3 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Hosts</h5>
+                                <p class="card-text display-4">{{ Object.keys(hosts).length }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Traffic Items</h5>
+                                <p class="card-text display-4">{{ traffic.length }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Visited Sites</h5>
+                                <p class="card-text display-4">{{ visitedSites.length }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Credentials</h5>
+                                <p class="card-text display-4">{{ credentials.length }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                Recent Traffic
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Source</th>
+                                            <th>Destination</th>
+                                            <th>Info</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="item in traffic.slice(-5).reverse()">
+                                            <td>{{ item.type }}</td>
+                                            <td>{{ item.src_ip }}</td>
+                                            <td>{{ item.dst_ip }}</td>
+                                            <td>
+                                                <span v-if="item.type === 'http_request'">
+                                                    {{ item.method }} {{ item.host }}{{ item.url }}
+                                                </span>
+                                                <span v-else-if="item.type === 'dns_query'">
+                                                    Query: {{ item.query_name }}
+                                                </span>
+                                                <span v-else-if="item.type === 'tls_handshake'">
+                                                    SNI: {{ item.sni }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                Recent Sites
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Host</th>
+                                            <th>URL</th>
+                                            <th>Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="site in visitedSites.slice(-5).reverse()">
+                                            <td>{{ site.host }}</td>
+                                            <td>{{ site.url }}</td>
+                                            <td>{{ formatTime(site.timestamp) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hosts Tab -->
+            <div v-if="activeTab === 'hosts'">
+                <h2>Network Hosts</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>IP Address</th>
+                                <th>MAC Address</th>
+                                <th>Hostname</th>
+                                <th>First Seen</th>
+                                <th>Last Seen</th>
+                                <th>Traffic</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(host, ip) in hosts">
+                                <td>{{ ip }}</td>
+                                <td>{{ host.mac }}</td>
+                                <td>{{ host.name || 'Unknown' }}</td>
+                                <td>{{ formatTime(host.first_seen) }}</td>
+                                <td>{{ formatTime(host.last_seen) }}</td>
+                                <td>
+                                    <span v-if="host.traffic">
+                                        {{ formatBytes(host.traffic.bytes_sent + host.traffic.bytes_received) }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Traffic Tab -->
+            <div v-if="activeTab === 'traffic'">
+                <h2>Network Traffic</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Source</th>
+                                <th>Destination</th>
+                                <th>Info</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="item in traffic.slice().reverse()">
+                                <td>{{ item.type }}</td>
+                                <td>{{ item.src_ip }}</td>
+                                <td>{{ item.dst_ip }}</td>
+                                <td>
+                                    <span v-if="item.type === 'http_request'">
+                                        {{ item.method }} {{ item.host }}{{ item.url }}
+                                    </span>
+                                    <span v-else-if="item.type === 'dns_query'">
+                                        Query: {{ item.query_name }}
+                                    </span>
+                                    <span v-else-if="item.type === 'tls_handshake'">
+                                        SNI: {{ item.sni }}
+                                    </span>
+                                </td>
+                                <td>{{ formatTime(item.timestamp) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Visited Sites Tab -->
+            <div v-if="activeTab === 'sites'">
+                <h2>Visited Sites</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Host</th>
+                                <th>URL</th>
+                                <th>Method</th>
+                                <th>Count</th>
+                                <th>Last Visit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="site in visitedSites.slice().reverse()">
+                                <td>{{ site.host }}</td>
+                                <td>{{ site.url }}</td>
+                                <td>{{ site.method }}</td>
+                                <td>{{ site.count }}</td>
+                                <td>{{ formatTime(site.timestamp) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Credentials Tab -->
+            <div v-if="activeTab === 'credentials'">
+                <h2>Captured Credentials</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Username</th>
+                                <th>Password</th>
+                                <th>Host</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="cred in credentials.slice().reverse()">
+                                <td>{{ cred.type }}</td>
+                                <td>{{ cred.username }}</td>
+                                <td>{{ cred.password }}</td>
+                                <td>{{ cred.host }}</td>
+                                <td>{{ formatTime(cred.timestamp) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DNS Tab -->
+            <div v-if="activeTab === 'dns'">
+                <h2>DNS Records</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Domain</th>
+                                <th>IP Addresses</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(ips, domain) in dnsRecords">
+                                <td>{{ domain }}</td>
+                                <td>{{ ips.join(', ') }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Config Tab -->
+            <div v-if="activeTab === 'config'">
+                <h2>Configuration</h2>
+                <div class="card mb-3">
+                    <div class="card-header">
+                        Network Settings
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-3">Interface</dt>
+                            <dd class="col-sm-9">{{ config.network?.interface || 'Auto-detect' }}</dd>
+                            
+                            <dt class="col-sm-3">Target Subnet</dt>
+                            <dd class="col-sm-9">{{ config.network?.target_subnet || 'Auto-detect' }}</dd>
+                            
+                            <dt class="col-sm-3">Gateway IP</dt>
+                            <dd class="col-sm-9">{{ config.network?.gateway_ip || 'Auto-detect' }}</dd>
+                        </dl>
+                    </div>
+                </div>
+                
+                <div class="card mb-3">
+                    <div class="card-header">
+                        MITM Settings
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-3">Enabled</dt>
+                            <dd class="col-sm-9">{{ config.mitm?.enabled ? 'Yes' : 'No' }}</dd>
+                            
+                            <dt class="col-sm-3">Interval</dt>
+                            <dd class="col-sm-9">{{ config.mitm?.interval || 2 }} seconds</dd>
+                            
+                            <dt class="col-sm-3">Targets</dt>
+                            <dd class="col-sm-9">{{ config.mitm?.targets_count || 0 }} hosts</dd>
+                        </dl>
+                    </div>
+                </div>
+                
+                <div class="card mb-3">
+                    <div class="card-header">
+                        Capture Settings
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-3">Enabled</dt>
+                            <dd class="col-sm-9">{{ config.capture?.enabled ? 'Yes' : 'No' }}</dd>
+                            
+                            <dt class="col-sm-3">Save PCAP</dt>
+                            <dd class="col-sm-9">{{ config.capture?.save_pcap ? 'Yes' : 'No' }}</dd>
+                            
+                            <dt class="col-sm-3">PCAP Directory</dt>
+                            <dd class="col-sm-9">{{ config.capture?.pcap_dir }}</dd>
+                            
+                            <dt class="col-sm-3">BPF Filter</dt>
+                            <dd class="col-sm-9">{{ config.capture?.bpf_filter || 'None' }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.2.45/dist/vue.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.5.4/dist/socket.io.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
